@@ -1,0 +1,32 @@
+{
+  "name": "Barber Club Liège",
+  "tagline": "Barbier · Salon de coiffure homme",
+  "city": "Liège",
+  "phone": "+32 466 26 27 27",
+  "phoneUnformatted": "+32466262727",
+  "street": "Féronstrée 85",
+  "postalCode": "4000",
+  "address": "Féronstrée 85, 4000 Liège, Belgique",
+  "rating": 4.9,
+  "reviewsCount": 53,
+  "lat": 50.6467308,
+  "lng": 5.5798507,
+  "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Barber%20Club%20Li%C3%A8ge&query_place_id=ChIJt-CKwov7wEcR1uGPyAuLRBg",
+  "openingHours": [
+    { "day": "lundi", "hours": "09:00 – 19:00" },
+    { "day": "mardi", "hours": "09:30 – 19:00" },
+    { "day": "mercredi", "hours": "09:30 – 19:00" },
+    { "day": "jeudi", "hours": "09:30 – 19:00" },
+    { "day": "vendredi", "hours": "09:30 – 19:30" },
+    { "day": "samedi", "hours": "09:30 – 19:30" },
+    { "day": "dimanche", "hours": "10:00 – 19:00" }
+  ],
+  "images": ["/img/1.jpg","/img/2.jpg","/img/3.jpg","/img/4.jpg","/img/5.jpg","/img/6.jpg","/img/7.jpg","/img/8.jpg"],
+  "reviews": [
+    { "stars": 5, "text": "Juste parfait.", "when": "il y a une semaine" },
+    { "stars": 5, "text": "Pro, sympas et minutieux.", "when": "il y a 3 semaines" },
+    { "stars": 5, "text": "Avoir mieux, c'est difficile ‼️", "when": "il y a 3 semaines" },
+    { "stars": 5, "text": "Meilleur coiffeur, une vraie famille. Allez-y les yeux fermés.", "when": "il y a un mois" },
+    { "stars": 5, "text": "Je recommande vivement ce salon. Accueil super agréable, personnel très sympathique et souriant. Coupe, soins… au TOP ! Un des meilleurs de Liège et prix très abordables.", "when": "il y a un mois" }
+  ]
+}

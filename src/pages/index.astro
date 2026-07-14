@@ -1,0 +1,362 @@
+---
+import site from '../data/site.json';
+
+const services = [
+  { title: 'Coupe Homme', desc: 'Coupe classique ou moderne, finitions nettes au rasoir et conseils sur mesure.' },
+  { title: 'Taille de Barbe', desc: 'Taille, dessin des contours et soin de la barbe à la serviette chaude.' },
+  { title: 'Coupe + Barbe', desc: 'La formule complète : coupe soignée et barbe travaillée pour un look impeccable.' },
+  { title: 'Rasage traditionnel', desc: 'Rasage au coupe-chou, serviette chaude et baume apaisant. L\'expérience barbier.' },
+  { title: 'Dégradé & Design', desc: 'Dégradés précis, transitions nettes et traits de style à la demande.' },
+  { title: 'Coupe Enfant', desc: 'Une première coupe en douceur, dans une ambiance détendue.' },
+];
+
+const mapEmbed = `https://www.google.com/maps?q=${site.lat},${site.lng}&hl=fr&z=16&output=embed`;
+const telHref = `tel:${site.phoneUnformatted}`;
+
+// --- SEO ---
+const canonical = Astro.site?.href ?? 'https://barberclub-liege.vercel.app/';
+const ogImage = new URL(site.images[0], Astro.site).href;
+const metaTitle = `${site.name} — Barbier à Liège (Féronstrée) · Coupe & Barbe`;
+const metaDesc = `${site.name}, barbier à Liège centre (Féronstrée). Coupe homme, taille de barbe, rasage traditionnel. ${site.rating}★ · ${site.reviewsCount} avis Google, ouvert 7j/7. Réservez au ${site.phone}.`;
+
+const dayMap = { lundi: 'Monday', mardi: 'Tuesday', mercredi: 'Wednesday', jeudi: 'Thursday', vendredi: 'Friday', samedi: 'Saturday', dimanche: 'Sunday' };
+const openingSpec = site.openingHours
+  .filter((o) => o.hours !== 'Fermé')
+  .map((o) => {
+    const [opens, closes] = o.hours.split('–').map((s) => s.trim());
+    return { '@type': 'OpeningHoursSpecification', dayOfWeek: dayMap[o.day], opens, closes };
+  });
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'HairSalon',
+  name: site.name,
+  image: ogImage,
+  '@id': canonical,
+  url: canonical,
+  telephone: site.phone,
+  priceRange: '€€',
+  address: { '@type': 'PostalAddress', streetAddress: site.street, addressLocality: site.city, postalCode: site.postalCode, addressCountry: 'BE' },
+  geo: { '@type': 'GeoCoordinates', latitude: site.lat, longitude: site.lng },
+  openingHoursSpecification: openingSpec,
+  aggregateRating: { '@type': 'AggregateRating', ratingValue: site.rating, reviewCount: site.reviewsCount },
+  hasMap: site.mapsUrl,
+  areaServed: 'Liège',
+};
+---
+
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>{metaTitle}</title>
+  <meta name="description" content={metaDesc} />
+  <link rel="canonical" href={canonical} />
+  <meta name="robots" content="index, follow" />
+  <meta name="author" content={site.name} />
+  <meta name="geo.region" content="BE-WLG" />
+  <meta name="geo.placename" content="Liège" />
+  <meta name="geo.position" content={`${site.lat};${site.lng}`} />
+
+  <!-- Mobile / PWA (Android + iOS) -->
+  <meta name="theme-color" content="#121212" />
+  <meta name="format-detection" content="telephone=yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content={site.name} />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+
+  <!-- Open Graph / réseaux sociaux -->
+  <meta property="og:type" content="business.business" />
+  <meta property="og:site_name" content={site.name} />
+  <meta property="og:title" content={metaTitle} />
+  <meta property="og:description" content={metaDesc} />
+  <meta property="og:image" content={ogImage} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:locale" content="fr_BE" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content={metaTitle} />
+  <meta name="twitter:description" content={metaDesc} />
+  <meta name="twitter:image" content={ogImage} />
+
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@300;400;500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <header class="nav" id="top">
+    <a href="#top" class="brand">BARBER<span>CLUB</span></a>
+    <nav class="links">
+      <a href="#services">Prestations</a>
+      <a href="#galerie">Galerie</a>
+      <a href="#avis">Avis</a>
+      <a href="#infos">Horaires & accès</a>
+    </nav>
+    <a class="btn-call" href={telHref}>Réserver</a>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-media">
+      <img src={site.images[0]} alt={`${site.name} — barbier à Liège`} fetchpriority="high" />
+      <span class="hero-veil"></span>
+    </div>
+    <div class="hero-inner">
+      <p class="eyebrow">Liège Centre · Féronstrée</p>
+      <h1>Barber Club<br /><span class="accent">Liège</span></h1>
+      <p class="hero-sub">Le rendez-vous des hommes qui soignent leur allure. Coupe, barbe et rasage traditionnel — la précision d'un vrai barbershop, ouvert 7 jours sur 7.</p>
+      <div class="hero-cta">
+        <a class="btn primary" href={telHref}>Réserver ma place</a>
+        <a class="btn ghost" href={site.mapsUrl} target="_blank" rel="noopener">Nous trouver</a>
+      </div>
+      <div class="rating">
+        <span class="stars">★★★★★</span>
+        <strong>{site.rating}</strong>
+        <span class="muted">/ 5 · {site.reviewsCount} avis Google</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- BANDEAU -->
+  <div class="strip">
+    <span>COUPE HOMME</span><i>✦</i><span>TAILLE DE BARBE</span><i>✦</i><span>RASAGE TRADITIONNEL</span><i>✦</i><span>DÉGRADÉ</span><i>✦</i><span>OUVERT 7J/7</span><i>✦</i><span>COUPE HOMME</span><i>✦</i><span>TAILLE DE BARBE</span><i>✦</i><span>RASAGE TRADITIONNEL</span><i>✦</i>
+  </div>
+
+  <!-- SERVICES -->
+  <section id="services" class="services">
+    <div class="section-head">
+      <p class="section-label">Le service</p>
+      <h2>Nos prestations</h2>
+      <p class="lead">Chaque coupe est réalisée avec soin, dans les règles de l'art du barbier. Tarifs abordables, résultat garanti.</p>
+    </div>
+    <div class="grid">
+      {services.map((s, i) => (
+        <article class="card">
+          <span class="num">{String(i + 1).padStart(2, '0')}</span>
+          <h3>{s.title}</h3>
+          <p>{s.desc}</p>
+        </article>
+      ))}
+    </div>
+    <p class="note">Tarifs détaillés au salon — appelez-nous, on vous renseigne avec plaisir.</p>
+  </section>
+
+  <!-- GALERIE -->
+  <section id="galerie" class="galerie">
+    <div class="section-head">
+      <p class="section-label">Le club</p>
+      <h2>En images</h2>
+    </div>
+    <div class="gallery">
+      {site.images.map((src, i) => (
+        <figure class={i === 0 || i === 5 ? 'big' : ''}>
+          <img src={src} alt={`Réalisation ${i + 1} — ${site.name}`} loading="lazy" />
+        </figure>
+      ))}
+    </div>
+  </section>
+
+  <!-- AVIS -->
+  <section id="avis" class="avis">
+    <div class="section-head center">
+      <p class="section-label">La parole aux clients</p>
+      <h2><span class="accent">{site.rating}</span>/5 sur Google</h2>
+      <p class="lead">{site.reviewsCount} avis — et une moyenne que peu de salons atteignent.</p>
+    </div>
+    <div class="reviews">
+      {site.reviews.map((r) => (
+        <blockquote>
+          <span class="stars">{'★'.repeat(r.stars)}</span>
+          <p>{r.text}</p>
+          <cite>Google · {r.when}</cite>
+        </blockquote>
+      ))}
+    </div>
+    <div class="center">
+      <a class="btn ghost light" href={site.mapsUrl} target="_blank" rel="noopener">Lire tous les avis</a>
+    </div>
+  </section>
+
+  <!-- INFOS -->
+  <section id="infos" class="infos">
+    <div class="infos-grid">
+      <div class="info-col">
+        <p class="section-label">Horaires · Ouvert 7j/7</p>
+        <h2>Passez au club</h2>
+        <table class="hours">
+          <tbody>
+            {site.openingHours.map((o) => (
+              <tr data-day={o.day}>
+                <th>{o.day}</th>
+                <td class={o.hours === 'Fermé' ? 'closed' : ''}>{o.hours}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <div class="contact-block">
+          <p><strong>Adresse</strong><br />{site.street}<br />{site.postalCode} {site.city}</p>
+          <p><strong>Téléphone</strong><br /><a href={telHref}>{site.phone}</a></p>
+        </div>
+        <a class="btn primary full" href={telHref}>Appeler le Barber Club</a>
+      </div>
+      <div class="map">
+        <iframe src={mapEmbed} title="Localisation du Barber Club Liège" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div>
+      <p class="brand">BARBER<span>CLUB</span></p>
+      <p class="muted">{site.address}</p>
+    </div>
+    <p class="muted small">© {new Date().getFullYear()} Barber Club Liège — Barbier & coiffeur homme</p>
+  </footer>
+
+  <a class="mobile-call" href={telHref}>📞 Réserver — {site.phone}</a>
+
+  <script is:inline>
+    const jours = ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+    const today = jours[new Date().getDay()];
+    const row = document.querySelector(`tr[data-day="${today}"]`);
+    if (row) row.classList.add('today');
+    document.querySelectorAll('.links a').forEach((a) => {
+      a.addEventListener('click', (e) => {
+        const id = a.getAttribute('href');
+        if (id && id.startsWith('#')) { e.preventDefault(); document.querySelector(id)?.scrollIntoView({ behavior: 'smooth' }); }
+      });
+    });
+  </script>
+
+  <style is:global>
+    :root {
+      --bg: #121212;
+      --bg-2: #1b1b1b;
+      --panel: #1f1f1f;
+      --ink: #f4f1ea;
+      --gold: #c8a04a;
+      --gold-bright: #e0bd63;
+      --muted: #9a9186;
+      --line: #2e2e2e;
+      --radius: 6px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.65; -webkit-font-smoothing: antialiased; }
+    h1, h2, h3 { font-family: 'Oswald', sans-serif; font-weight: 500; line-height: 1.05; text-transform: uppercase; letter-spacing: .01em; }
+    img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    a { color: inherit; text-decoration: none; }
+    section { padding: clamp(3.5rem, 8vw, 7rem) clamp(1.2rem, 5vw, 5rem); }
+    .accent { color: var(--gold); }
+    .muted { color: var(--muted); }
+    .small { font-size: .85rem; }
+    .lead { color: var(--muted); max-width: 560px; margin: .8rem auto 0; }
+    .section-label { font-family: 'Oswald', sans-serif; text-transform: uppercase; letter-spacing: .35em; font-size: .74rem; color: var(--gold); margin-bottom: .7rem; }
+    .section-head { max-width: 760px; margin: 0 auto clamp(2rem,4vw,3.5rem); }
+    .section-head.center, .center { text-align: center; }
+    h2 { font-size: clamp(2.2rem, 5vw, 3.6rem); }
+
+    /* NAV */
+    .nav { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; gap: 1.5rem; padding: 1rem clamp(1.2rem,5vw,5rem); background: rgba(18,18,18,.9); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+    .brand { font-family: 'Bebas Neue', sans-serif; font-size: 1.7rem; letter-spacing: .12em; }
+    .brand span { color: var(--gold); }
+    .links { display: flex; gap: 1.5rem; margin-left: auto; font-size: .82rem; text-transform: uppercase; letter-spacing: .12em; }
+    .links a { color: var(--muted); transition: color .2s; }
+    .links a:hover { color: var(--gold); }
+    .btn-call { background: var(--gold); color: #171512; padding: .55rem 1.3rem; border-radius: var(--radius); font-weight: 600; font-size: .8rem; text-transform: uppercase; letter-spacing: .1em; transition: background .2s; }
+    .btn-call:hover { background: var(--gold-bright); }
+
+    /* BUTTONS */
+    .btn { display: inline-block; padding: .9rem 1.9rem; border-radius: var(--radius); font-weight: 600; font-size: .84rem; text-transform: uppercase; letter-spacing: .12em; transition: all .2s; }
+    .btn.primary { background: var(--gold); color: #171512; }
+    .btn.primary:hover { background: var(--gold-bright); transform: translateY(-2px); }
+    .btn.ghost { border: 1px solid rgba(255,255,255,.3); color: #fff; }
+    .btn.ghost:hover { border-color: var(--gold); color: var(--gold); }
+    .btn.ghost.light { border-color: var(--gold); color: var(--gold); }
+    .btn.ghost.light:hover { background: var(--gold); color: #171512; }
+    .btn.full { display: block; text-align: center; width: 100%; margin-top: 1rem; }
+
+    /* HERO */
+    .hero { position: relative; min-height: 94vh; display: flex; align-items: flex-end; padding: 0; }
+    .hero-media { position: absolute; inset: 0; }
+    .hero-media img { filter: grayscale(.25) contrast(1.05); }
+    .hero-veil { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(18,18,18,.35) 0%, rgba(18,18,18,.5) 40%, rgba(18,18,18,.95) 100%); }
+    .hero-inner { position: relative; z-index: 2; padding: clamp(2rem,6vw,5rem); max-width: 820px; }
+    .eyebrow { font-family: 'Oswald', sans-serif; text-transform: uppercase; letter-spacing: .35em; font-size: .8rem; color: var(--gold); margin-bottom: 1rem; }
+    .hero h1 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(4rem, 13vw, 9rem); letter-spacing: .02em; line-height: .9; }
+    .hero-sub { font-size: clamp(1.05rem, 2vw, 1.28rem); margin: 1.3rem 0 2rem; max-width: 560px; color: rgba(244,241,234,.85); }
+    .hero-cta { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 2rem; }
+    .rating { display: flex; align-items: center; gap: .5rem; }
+    .rating .stars { color: var(--gold); letter-spacing: .1em; }
+    .rating strong { font-family: 'Oswald', sans-serif; font-size: 1.3rem; }
+
+    /* STRIP */
+    .strip { display: flex; align-items: center; gap: 1.5rem; background: var(--gold); color: #171512; padding: .9rem 1rem; overflow: hidden; white-space: nowrap; font-family: 'Bebas Neue', sans-serif; letter-spacing: .18em; font-size: 1.05rem; }
+    .strip i { font-style: normal; opacity: .6; }
+
+    /* SERVICES */
+    .services { background: var(--bg); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px,1fr)); gap: 1rem; }
+    .card { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 2.2rem 1.9rem; transition: border-color .2s, transform .2s; }
+    .card:hover { border-color: var(--gold); transform: translateY(-4px); }
+    .card .num { font-family: 'Bebas Neue', sans-serif; font-size: 2.2rem; color: var(--gold); opacity: .55; }
+    .card h3 { font-size: 1.5rem; margin: .3rem 0 .6rem; }
+    .card p { color: var(--muted); font-size: .95rem; }
+    .note { text-align: center; margin-top: 2rem; color: var(--muted); font-size: .9rem; }
+
+    /* GALERIE */
+    .galerie { background: var(--bg-2); }
+    .gallery { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 210px; gap: .7rem; }
+    .gallery figure { overflow: hidden; border-radius: var(--radius); }
+    .gallery figure.big { grid-column: span 2; grid-row: span 2; }
+    .gallery img { filter: grayscale(.15); transition: transform .5s, filter .3s; }
+    .gallery figure:hover img { transform: scale(1.05); filter: grayscale(0); }
+
+    /* AVIS */
+    .avis { background: var(--bg); }
+    .avis h2 { font-size: clamp(2.4rem, 6vw, 4rem); }
+    .reviews { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px,1fr)); gap: 1rem; margin-bottom: 2.5rem; }
+    blockquote { background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--gold); border-radius: var(--radius); padding: 1.8rem; }
+    blockquote .stars { color: var(--gold); letter-spacing: .12em; }
+    blockquote p { margin: .8rem 0 1rem; color: rgba(244,241,234,.9); }
+    blockquote cite { font-style: normal; font-size: .82rem; color: var(--muted); text-transform: uppercase; letter-spacing: .1em; }
+
+    /* INFOS */
+    .infos { background: var(--bg-2); }
+    .infos-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: clamp(2rem,4vw,3.5rem); }
+    .hours { width: 100%; border-collapse: collapse; margin: 1.5rem 0; }
+    .hours tr { border-bottom: 1px solid var(--line); }
+    .hours th { text-align: left; text-transform: capitalize; font-weight: 500; padding: .7rem 0; font-family: 'Oswald', sans-serif; }
+    .hours td { text-align: right; padding: .7rem 0; color: rgba(244,241,234,.85); }
+    .hours td.closed { color: #b06a5a; }
+    .hours tr.today { background: rgba(200,160,74,.12); }
+    .hours tr.today th, .hours tr.today td { color: var(--gold-bright); font-weight: 600; }
+    .contact-block { display: flex; gap: 2.5rem; margin: 1.5rem 0; flex-wrap: wrap; }
+    .contact-block a { color: var(--gold); }
+    .map { border-radius: var(--radius); overflow: hidden; min-height: 420px; border: 1px solid var(--line); }
+    .map iframe { width: 100%; height: 100%; min-height: 420px; border: 0; filter: grayscale(.3) invert(.9) hue-rotate(180deg); }
+
+    /* FOOTER */
+    .footer { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; flex-wrap: wrap; padding: 2.5rem clamp(1.2rem,5vw,5rem); background: #0d0d0d; border-top: 1px solid var(--line); }
+    .footer .brand { font-family: 'Bebas Neue', sans-serif; font-size: 1.4rem; letter-spacing: .12em; }
+    .footer .brand span { color: var(--gold); }
+
+    /* MOBILE CALL */
+    .mobile-call { display: none; position: fixed; bottom: 0; left: 0; right: 0; z-index: 60; background: var(--gold); color: #171512; text-align: center; padding: 1rem; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; font-size: .9rem; }
+
+    @media (max-width: 860px) {
+      .links { display: none; }
+      .infos-grid { grid-template-columns: 1fr; }
+      .gallery { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 170px; }
+      .gallery figure.big { grid-column: span 2; grid-row: span 1; }
+      .mobile-call { display: block; }
+      body { padding-bottom: 3.5rem; }
+    }
+  </style>
+</body>
+</html>
